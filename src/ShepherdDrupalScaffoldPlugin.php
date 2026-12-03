@@ -14,6 +14,7 @@ use UniversityOfAdelaide\ShepherdDrupalScaffold\actions\ActionInterface;
 use UniversityOfAdelaide\ShepherdDrupalScaffold\actions\Directories;
 use UniversityOfAdelaide\ShepherdDrupalScaffold\actions\DrupalSettings;
 use UniversityOfAdelaide\ShepherdDrupalScaffold\actions\GitIgnore;
+use UniversityOfAdelaide\ShepherdDrupalScaffold\actions\HtaccessPhpSettings;
 use UniversityOfAdelaide\ShepherdDrupalScaffold\actions\ScaffoldFiles;
 
 /**
@@ -41,9 +42,27 @@ class ShepherdDrupalScaffoldPlugin implements PluginInterface, EventSubscriberIn
     public static function getSubscribedEvents()
     {
         return [
-            ScriptEvents::POST_INSTALL_CMD => 'postCmd',
-            ScriptEvents::POST_UPDATE_CMD => 'postCmd',
+            ScriptEvents::POST_INSTALL_CMD => [
+                ['postCmd', 0],
+                ['postCoreScaffoldCmd', -100],
+            ],
+            ScriptEvents::POST_UPDATE_CMD => [
+                ['postCmd', 0],
+                ['postCoreScaffoldCmd', -100],
+            ],
         ];
+    }
+
+    /**
+     * Post command callback for actions that alter drupal/core-composer-scaffold output.
+     *
+     * Runs at a lower priority than postCmd so that core's scaffold plugin,
+     * which listens at the default priority, has already written its files.
+     */
+    public function postCoreScaffoldCmd(Event $event)
+    {
+        $action = HtaccessPhpSettings::create($this->composer, $this->io);
+        $action->onEvent($event);
     }
 
     /**

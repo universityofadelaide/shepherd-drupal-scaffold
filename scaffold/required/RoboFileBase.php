@@ -147,6 +147,7 @@ abstract class RoboFileBase extends Tasks {
     $this->devComposerValidate();
     $this->buildMake('--prefer-dist --no-suggest --no-dev --optimize-autoloader');
     $this->setSitePath();
+    $this->disableHtaccessPhpSettings();
   }
 
   /**
@@ -227,6 +228,26 @@ abstract class RoboFileBase extends Tasks {
 
       $this->checkFail($successful, "Couldn't update .htaccess file with path.");
     }
+  }
+
+  /**
+   * Comment out the zend.assertions setting in .htaccess.
+   *
+   * Drupal core's .htaccess sets `php_value zend.assertions 0`. When php.ini
+   * sets zend.assertions to -1, as the production images do, PHP logs a
+   * warning on every request because assertions can only be fully enabled or
+   * disabled in php.ini. Other PHP settings in .htaccess are left untouched.
+   *
+   * A line already commented is left alone, so this is safe to run repeatedly.
+   */
+  public function disableHtaccessPhpSettings() {
+    $this->say("Commenting out zend.assertions in .htaccess.");
+    $successful = $this->taskReplaceInFile("$this->application_root/.htaccess")
+      ->regex('/^([ \t]*)(php_value\s+zend\.assertions\s)/m')
+      ->to('$1# $2')
+      ->run();
+
+    $this->checkFail($successful, "Couldn't comment out zend.assertions in .htaccess.");
   }
 
   /**

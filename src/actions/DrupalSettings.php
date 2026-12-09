@@ -40,7 +40,7 @@ final class DrupalSettings implements ActionInterface
         $settingsFile = $drupalRootPath . '/sites/default/settings.php';
 
         // Exit if a site has a committed settings.php with this text fragment.
-        if(file_exists($settingsFile)) {
+        if (file_exists($settingsFile)) {
             if (false !== strpos(file_get_contents($settingsFile), 'START SHEPHERD CONFIG')) {
                 return [];
             }
